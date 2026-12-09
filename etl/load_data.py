@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pandas as pd
 from dotenv import load_dotenv
-from sqlalchemy import create_engine, text
+from sqlalchemy import URL, create_engine, text
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
@@ -55,8 +55,8 @@ def get_engine():
     port = os.getenv("POSTGRES_PORT", "5433")
     db = os.getenv("POSTGRES_DB", "warehouse_analytics")
     user = os.getenv("POSTGRES_USER", "warehouse_user")
-    password = os.getenv("POSTGRES_PASSWORD", "warehouse_pass")
-    url = f"postgresql+psycopg2://{user}:{password}@{host}:{port}/{db}"
+    password = os.environ["POSTGRES_PASSWORD"]
+    url = URL.create("postgresql+psycopg2", username=user, password=password, host=host, port=int(port), database=db)
     return create_engine(url)
 
 
@@ -73,11 +73,10 @@ def apply_schema(engine) -> None:
         conn.exec_driver_sql(ddl)
 
 
-def truncate_tables(engine) -> None:
-    with engine.begin() as conn:
-        conn.execute(text(
-            f"TRUNCATE {', '.join(TRUNCATE_ORDER)} RESTART IDENTITY CASCADE"
-        ))
+def truncate_tables(conn) -> None:
+    conn.execute(text(
+        f"TRUNCATE {', '.join(TRUNCATE_ORDER)} RESTART IDENTITY CASCADE"
+    ))
 
 
 def load_table(engine, name: str) -> int:
@@ -93,22 +92,23 @@ def main() -> None:
         conn.execute(text("SELECT 1"))
 
     apply_schema(engine)
-    truncate_tables(engine)
 
     print(f"{'Таблица':<18}{'Строк':>8}")
     print("-" * 26)
     total = 0
-    for name in LOAD_ORDER:
-        rows = load_table(engine, name)
-        total += rows
-        print(f"{name:<18}{rows:>8}")
+    with engine.begin() as conn:
+        truncate_tables(conn)
+        for name in LOAD_ORDER:
+            rows = load_table(conn, name)
+            total += rows
+            print(f"{name:<18}{rows:>8}")
+        verify(conn)
     print("-" * 26)
     print(f"{'Итого':<18}{total:>8}")
 
-    verify(engine)
 
 
-def verify(engine) -> None:
+def verify(conn) -> None:
     checks = {
         "orders без доставки (delivered)": """
             SELECT COUNT(*) FROM orders o
@@ -133,11 +133,11 @@ def verify(engine) -> None:
         """,
     }
     print("\nПроверка целостности:")
-    with engine.connect() as conn:
-        for label, query in checks.items():
-            count = conn.execute(text(query)).scalar()
-            mark = "OK" if count == 0 else "FAIL"
-            print(f"  [{mark}] {label}: {count}")
+    for label, query in checks.items():
+        count = conn.execute(text(query)).scalar()
+        if count:
+            raise ValueError(f"Integrity check failed: {label}: {count}")
+        print(f"  [OK] {label}: {count}")
 
 
 if __name__ == "__main__":
