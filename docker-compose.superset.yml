@@ -7,9 +7,9 @@ services:
     container_name: warehouse_superset
     restart: unless-stopped
     ports:
-      - "8088:8088"
+      - "127.0.0.1:8088:8088"
     environment:
-      SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:-change_me_in_production}
+      SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:?Required}
       SUPERSET_CONFIG_PATH: /app/pythonpath/superset_config.py
       # Метаданные Superset живут в отдельной базе того же PostgreSQL,
       # чтобы не поднимать второй сервер БД на машине с малым объёмом RAM.
