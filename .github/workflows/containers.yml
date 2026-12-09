@@ -16,12 +16,16 @@ jobs:
           persist-credentials: false
       - name: Build Superset image
         run: docker build --pull -t warehouse-superset:audit ./superset
-      - name: Pull PostgreSQL image
-        run: docker pull postgres:16-alpine
+      - name: Build PostgreSQL image
+        run: docker build --pull -t warehouse-postgres:audit ./database
+      - name: Smoke test container dependencies
+        run: |
+          docker run --rm --entrypoint gosu warehouse-postgres:audit nobody true
+          docker run --rm --entrypoint /app/.venv/bin/python warehouse-superset:audit -c 'import psycopg2; import superset'
       - name: Save images for scanning
         run: |
           docker save warehouse-superset:audit -o "$RUNNER_TEMP/superset.tar"
-          docker save postgres:16-alpine -o "$RUNNER_TEMP/postgres.tar"
+          docker save warehouse-postgres:audit -o "$RUNNER_TEMP/postgres.tar"
       - name: Scan Superset
         run: |
           docker run --rm -v "$RUNNER_TEMP:/scan:ro" ghcr.io/aquasecurity/trivy:0.77.0 image --input /scan/superset.tar --scanners vuln --severity HIGH,CRITICAL --exit-code 1

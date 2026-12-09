@@ -1,10 +1,7 @@
-# Образ Superset с драйвером PostgreSQL.
-# Базовый образ apache/superset не содержит psycopg2, поэтому метаданные
-# и подключение к аналитической базе без него не работают.
-FROM apache/superset:4.1.4
+# Supported Superset release; update operating-system packages during builds.
+FROM apache/superset:6.1.0
 
 USER root
-
-RUN pip install --no-cache-dir psycopg2-binary==2.9.10
-
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+RUN uv pip install --python /app/.venv/bin/python "psycopg2-binary>=2.9.10,<3"
 USER superset

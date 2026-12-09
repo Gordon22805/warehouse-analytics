@@ -181,7 +181,7 @@ pip install -r requirements.txt
 # 2. База
 cp .env.example .env
 # Заполните POSTGRES_PASSWORD в .env уникальным паролем.
-docker compose up -d
+docker compose up -d --build
 
 # 3. Полный цикл
 python generator/generate_data.py
@@ -195,6 +195,8 @@ python analytics/analysis.py
 `load_data.py` наполняет базу. Запуск загрузки до очистки загрузит «грязные» данные.
 
 ### Дашборд Superset
+
+**Обновление с Superset 4.1.4 до 6.1.0:** перед пересборкой сохраните резервную копию базы `superset_meta` и существующий `SUPERSET_SECRET_KEY`. Остановите старый контейнер, соберите новый образ, выполните `docker compose -f docker-compose.superset.yml run --rm superset superset db upgrade`, затем `docker compose -f docker-compose.superset.yml run --rm superset superset init` и запустите сервис. Проверьте существующие дашборды и API. Не удаляйте том PostgreSQL. Не меняйте ключ без отдельной процедуры ротации.
 
 Перед запуском задайте в `.env` уникальные `SUPERSET_ADMIN_PASSWORD` и
 `SUPERSET_SECRET_KEY` (например, `openssl rand -base64 42` для ключа),

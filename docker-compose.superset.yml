@@ -3,7 +3,7 @@ services:
     build:
       context: ./superset
       dockerfile: Dockerfile
-    image: warehouse-superset:4.1.4
+    image: warehouse-superset:6.1.0
     container_name: warehouse_superset
     restart: unless-stopped
     ports:

@@ -1,6 +1,8 @@
 services:
   postgres:
-    image: postgres:16-alpine
+    build:
+      context: ./database
+    image: warehouse-postgres:16
     container_name: warehouse_analytics_db
     restart: unless-stopped
     environment:
