@@ -180,6 +180,7 @@ pip install -r requirements.txt
 
 # 2. База
 cp .env.example .env
+# Заполните POSTGRES_PASSWORD в .env уникальным паролем.
 docker compose up -d
 
 # 3. Полный цикл
@@ -194,6 +195,11 @@ python analytics/analysis.py
 `load_data.py` наполняет базу. Запуск загрузки до очистки загрузит «грязные» данные.
 
 ### Дашборд Superset
+
+Перед запуском задайте в `.env` уникальные `SUPERSET_ADMIN_PASSWORD` и
+`SUPERSET_SECRET_KEY` (например, `openssl rand -base64 42` для ключа),
+а также замените `REPLACE_WITH_URL_ENCODED_PASSWORD` в обоих URI на URL-кодированный пароль PostgreSQL.
+Контейнер Superset обращается к PostgreSQL по имени `postgres:5432` внутри общей Docker-сети.
 
 ```bash
 docker compose -f docker-compose.superset.yml up -d --build
