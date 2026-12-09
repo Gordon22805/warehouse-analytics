@@ -46,7 +46,7 @@ def connect():
         port=os.getenv("POSTGRES_PORT", "5433"),
         dbname=os.getenv("POSTGRES_DB", "warehouse_analytics"),
         user=os.getenv("POSTGRES_USER", "warehouse_user"),
-        password=os.getenv("POSTGRES_PASSWORD", "warehouse_pass"),
+        password=os.environ["POSTGRES_PASSWORD"],
     )
 
 
