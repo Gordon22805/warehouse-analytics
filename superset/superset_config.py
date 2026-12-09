@@ -6,7 +6,7 @@
 
 import os
 
-SECRET_KEY = os.environ.get("SUPERSET_SECRET_KEY", "change_me_in_production")
+SECRET_KEY = os.environ["SUPERSET_SECRET_KEY"]
 
 SQLALCHEMY_DATABASE_URI = os.environ["SUPERSET_META_URI"]
 
@@ -25,7 +25,7 @@ LANGUAGES = {"ru": {"flag": "ru", "name": "Русский"}}
 
 FEATURE_FLAGS = {
     "DASHBOARD_RBAC": False,
-    "ENABLE_TEMPLATE_PROCESSING": True,
+    "ENABLE_TEMPLATE_PROCESSING": False,
     "EMBEDDED_SUPERSET": False,
     "ALERT_REPORTS": False,
     "THUMBNAILS": False,
